@@ -1,140 +1,43 @@
-# Introdução ao SQL Server 🗄️
+# Scripts SQL Server
 
-Este repositório contém exemplos básicos de SQL para iniciantes. O **SQL Server** é um sistema de gerenciamento de banco de dados desenvolvido pela Microsoft.
+Stored procedures em T-SQL para indicadores de uma operação de suporte: volume de chamados fechados e avaliação de atendimento por analista.
 
-## Criando um banco de dados
+## Procedures
 
-```sql
-CREATE DATABASE Loja;
-```
+| Script | O que retorna | Parâmetros |
+| :--- | :--- | :--- |
+| [SP_CHAMADOS_FECHADOS_ANALISTA](SP_CHAMADOS_FECHADOS_ANALISTA.sql) | Chamados fechados no dia por analista, somando TomTicket e Sults | `@DATA` |
+| [SP_GAMIFICACAO_AVALIACOES_ANALISTAS](SP_GAMIFICACAO_AVALIACOES_ANALISTAS.sql) | Quantidade de cada nota (1 a 10), total, pontos e média por analista | `@DATA_INICIO`, `@DATA_FIM` |
 
-Selecionando o banco criado:
+## Como usar
 
-```sql
-USE Loja;
-```
-
-## Criando uma tabela
+Execute o script no banco para criar ou atualizar a procedure e depois chame:
 
 ```sql
-CREATE TABLE Clientes (
-    Id INT PRIMARY KEY IDENTITY(1,1),
-    Nome VARCHAR(100) NOT NULL,
-    Email VARCHAR(150),
-    Idade INT
-);
+EXEC dbo.SP_CHAMADOS_FECHADOS_ANALISTA
+    @DATA = '2026-12-01';
+
+EXEC dbo.SP_GAMIFICACAO_AVALIACOES_ANALISTAS
+    @DATA_INICIO = '2026-12-01',
+    @DATA_FIM    = '2026-12-31';
 ```
 
-- `PRIMARY KEY`: identifica cada registro.
-- `IDENTITY(1,1)`: gera números automaticamente.
-- `NOT NULL`: torna o preenchimento obrigatório.
-- `VARCHAR`: armazena textos.
-- `INT`: armazena números inteiros.
+Na segunda, o período considera a data de criação do chamado e inclui o dia final inteiro.
 
-## Inserindo dados
+## Tabelas usadas
 
-```sql
-INSERT INTO Clientes (Nome, Email, Idade)
-VALUES ('Maria Silva', 'maria@email.com', 25);
-```
+| Tabela | Colunas | Usada em |
+| :--- | :--- | :--- |
+| `TOMTICKET_CHAMADOS` | `id`, `operator_name`, `creation_date`, `data_finalizacao` | As duas |
+| `SULTS_CHAMADOS` | `responsavel_nome`, `data_finalizacao` | Chamados fechados |
+| `AVALIACAO_ATENDIMENTOS` | `id_atendimento`, `avaliacao` | Avaliações |
 
-## Consultando dados
+Os nomes de analistas nos scripts são fictícios. Ajuste o `CASE` e o prefixo `SMS - ` à sua base. `CREATE OR ALTER` pede SQL Server 2016 SP1 ou superior.
 
-Todos os clientes:
+## Material de apoio
 
-```sql
-SELECT * FROM Clientes;
-```
-
-Apenas algumas colunas:
-
-```sql
-SELECT Nome, Email
-FROM Clientes;
-```
-
-Aplicando um filtro:
-
-```sql
-SELECT *
-FROM Clientes
-WHERE Idade >= 18;
-```
-
-## Ordenando resultados
-
-```sql
-SELECT *
-FROM Clientes
-ORDER BY Nome ASC;
-```
-
-- `ASC`: ordem crescente.
-- `DESC`: ordem decrescente.
-
-## Atualizando dados
-
-```sql
-UPDATE Clientes
-SET Email = 'novoemail@email.com'
-WHERE Id = 1;
-```
-
-> ⚠️ É importante utilizar `WHERE`. Sem ele, todos os registros podem ser alterados.
-
-## Excluindo dados
-
-```sql
-DELETE FROM Clientes
-WHERE Id = 1;
-```
-
-> ⚠️ Sem o `WHERE`, todos os registros da tabela serão excluídos.
-
-## Contando registros
-
-```sql
-SELECT COUNT(*) AS TotalClientes
-FROM Clientes;
-```
-
-## Agrupando dados
-
-```sql
-SELECT Idade, COUNT(*) AS Quantidade
-FROM Clientes
-GROUP BY Idade;
-```
-
-## Relacionando tabelas com JOIN
-
-```sql
-SELECT Clientes.Nome, Pedidos.Valor
-FROM Clientes
-INNER JOIN Pedidos
-    ON Clientes.Id = Pedidos.ClienteId;
-```
-
-O `INNER JOIN` retorna os registros que possuem correspondência nas duas tabelas.
-
-## Principais comandos
-
-| Comando | Função |
-|---|---|
-| `CREATE` | Cria bancos de dados e tabelas |
-| `INSERT` | Insere novos registros |
-| `SELECT` | Consulta os dados |
-| `UPDATE` | Atualiza registros |
-| `DELETE` | Exclui registros |
-| `WHERE` | Aplica filtros |
-| `ORDER BY` | Ordena os resultados |
-| `GROUP BY` | Agrupa registros |
-| `JOIN` | Relaciona tabelas |
-
-## Conclusão
-
-Estes são alguns dos principais comandos utilizados no SQL Server. Este projeto foi criado para registrar meus estudos e minha evolução em banco de dados. 🚀
+[Introdução ao SQL](docs/introducao-sql.md): criação de tabelas, `INSERT`, `SELECT`, `UPDATE`, `DELETE` e `JOIN` para quem está começando.
 
 ---
 
-Feito com dedicação, café e alguns `SELECT *` ☕😄
+Alef Cantero · [canterolab.com.br](https://canterolab.com.br) · [Perfil no GitHub](https://github.com/Canterolab)
